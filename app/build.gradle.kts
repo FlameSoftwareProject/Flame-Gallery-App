@@ -44,11 +44,49 @@ android {
         }
     }
 
+    androidResources {
+        localeFilters += listOf(
+            "en",
+            "zh-rCN",
+            "zh-rTW",
+            "b+zh+Hans",
+            "b+zh+Hant",
+            "ja",
+            "ko",
+            "es",
+            "ru"
+        )
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             if (keystorePropertiesFile.exists()) signingConfig = signingConfigs.getByName("flamegallery")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            // On-device Gemma 4 via LiteRT-LM is 64-bit only; drop unused 32-bit native libs.
+            excludes += setOf(
+                "lib/armeabi-v7a/libLiteRt.so",
+                "lib/armeabi-v7a/libLiteRtClGlAccelerator.so",
+                "lib/armeabi-v7a/liblitert_jni.so"
+            )
+        }
+        resources {
+            excludes += setOf(
+                "DebugProbesKt.bin",
+                "META-INF/*.version",
+                "META-INF/androidx/**/LICENSE.txt",
+                "kotlin-tooling-metadata.json"
+            )
         }
     }
 
